@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>netthing</title>
+<style>
+:root {
+  --bg: #f4f6fa; --panel: #ffffff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+  --accent: #2563eb; --ok: #16a34a; --bad: #dc2626; --warn: #d97706; --chip: #eef2ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1120; --panel: #111a2e; --text: #e2e8f0; --muted: #94a3b8; --line: #1e293b;
+          --accent: #60a5fa; --ok: #4ade80; --bad: #f87171; --warn: #fbbf24; --chip: #1e293b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0; }
+header .sub { color: var(--muted); font-size: 13px; }
+nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+nav button { border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 8px; font: inherit; cursor: pointer; white-space: nowrap; }
+nav button.active { background: var(--chip); color: var(--accent); font-weight: 600; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; min-width: 0; }
+html, body { max-width: 100%; overflow-x: hidden; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; }
+.stat span { color: var(--muted); font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+button.btn, .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+.btn.secondary { background: var(--chip); color: var(--text); }
+.btn:disabled { opacity: .5; cursor: default; }
+input, select, textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+input[type=checkbox] { width: 18px; height: 18px; }
+.devices { display: grid; gap: 8px; }
+.dev { min-width: 0; display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+.dev:hover { border-color: var(--accent); }
+.group { color: var(--muted); font-size: 13px; font-weight: 600; margin: 10px 2px 0; }
+.group:first-child { margin-top: 0; }
+.dev .ico { font-size: 24px; width: 32px; text-align: center; }
+.dev .main { flex: 1; min-width: 0; }
+.dev .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev .meta { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.dot.on { background: var(--ok); }
+.badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--chip); color: var(--accent); margin-left: 6px; font-weight: 600; }
+.badge.new { background: var(--warn); color: #000; }
+.muted { color: var(--muted); }
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; font-size: 14px; }
+.kv div:nth-child(odd) { color: var(--muted); }
+pre { background: var(--bg); padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0 0; }
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); width: min(640px, 94vw); padding: 0; }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog .hd { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+dialog .bd { padding: 16px; max-height: 70vh; overflow: auto; display: grid; gap: 12px; }
+.ev { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.ev time { color: var(--muted); white-space: nowrap; font-size: 13px; }
+.sev-high { color: var(--bad); font-weight: 600; } .sev-medium { color: var(--warn); font-weight: 600; } .sev-low, .sev-info { color: var(--muted); font-weight: 600; }
+.hidden { display: none !important; }
+.login { max-width: 420px; margin: 10vh auto; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; background: var(--chip); padding: 2px 8px; border-radius: 99px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.timeline { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); margin-top: 6px; }
+.timeline div { height: 100%; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 60px; margin-top: 10px; }
+.bars div { flex: 1; min-width: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
+.bars div.loss { background: var(--bad); }
+.table-wrap { overflow-x: auto; }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+<div id="login" class="card login hidden">
+  <h2>netthing</h2>
+  <p class="muted">Enter the API token printed by <code>netthing serve</code> (or <code>netthing pair</code>).</p>
+  <div class="row"><input id="tokenIn" placeholder="API token" style="flex:1"><button class="btn" onclick="saveToken()">Connect</button></div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>📡 netthing</h1>
+    <span class="sub" id="netline"></span>
+    <span class="spacer"></span>
+    <span class="sub" id="scanline"></span>
+    <button class="btn" id="scanBtn" onclick="startScan()">Scan</button>
+  </header>
+  <nav id="tabs">
+    <button data-tab="devices" class="active">Devices</button>
+    <button data-tab="events">Events</button>
+    <button data-tab="internet">Internet</button>
+    <button data-tab="wifi">Wi-Fi</button>
+    <button data-tab="bluetooth">Bluetooth</button>
+    <button data-tab="tools">Tools</button>
+    <button data-tab="security">Security</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <main>
+    <section id="tab-devices">
+      <div class="stats" id="stats"></div>
+      <div class="row" style="margin-bottom:12px">
+        <input id="filter" placeholder="Search name, IP, MAC, vendor…" style="flex:1 1 160px;min-width:0" oninput="renderDevices()">
+        <select id="show" onchange="renderDevices()">
+          <option value="all">All</option><option value="online">Online</option>
+          <option value="offline">Offline</option><option value="new">New / unknown</option>
+        </select>
+        <button class="btn secondary" onclick="ackAll()">Mark all known</button>
+      </div>
+      <div class="devices" id="devlist"></div>
+    </section>
+
+    <section id="tab-events" class="hidden"><div class="card" id="eventlist"></div></section>
+
+    <section id="tab-internet" class="hidden">
+      <div class="card"><div class="row"><h3 style="margin:0">Internet</h3><span class="spacer"></span><button class="btn secondary" onclick="loadInternet(true)">Refresh</button></div><div class="kv" id="inet" style="margin-top:12px"></div></div>
+      <div class="card">
+        <div class="row"><h3 style="margin:0">Speed test</h3><span class="spacer"></span><button class="btn" id="stBtn" onclick="runSpeed()">Run speed test</button></div>
+        <div id="stResult" class="stats" style="margin-top:12px"></div>
+        <table id="stHist"></table>
+      </div>
+      <div class="card">
+        <div class="row"><h3 style="margin:0">Connection quality</h3><span class="spacer"></span>
+          <select id="qHours" onchange="loadQuality()"><option value="24">24 hours</option><option value="168">7 days</option></select></div>
+        <div id="quality"></div>
+      </div>
+      <div class="card"><h3 style="margin:0 0 12px">Router (UPnP)</h3><div id="upnp"></div></div>
+    </section>
+
+    <section id="tab-wifi" class="hidden"><div class="card" id="wifiList"></div></section>
+    <section id="tab-bluetooth" class="hidden"><div class="card" id="btList"></div></section>
+
+    <section id="tab-tools" class="hidden">
+      <div class="card">
+        <div class="row">
+          <select id="tool"><option value="ping">Ping</option><option value="traceroute">Traceroute</option><option value="portscan">Port scan</option><option value="dns">DNS lookup</option><option value="wol">Wake on LAN</option></select>
+          <input id="toolHost" placeholder="Host, IP or MAC (for Wake on LAN)" style="flex:1 1 160px;min-width:0">
+          <button class="btn" onclick="runTool()">Run</button>
+        </div>
+        <pre id="toolOut" class="hidden"></pre>
+      </div>
+    </section>
+
+    <section id="tab-security" class="hidden"><div class="card" id="seclist"></div></section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card" id="settingsForm"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <div class="hd"><span id="dlgIco" style="font-size:22px"></span><b id="dlgTitle" style="flex:1"></b><button class="btn secondary" onclick="dlg.close()">✕</button></div>
+  <div class="bd" id="dlgBody"></div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const ICONS = { router:'🛜', access_point:'📶', switch:'🔀', computer:'🖥️', laptop:'💻', server:'🗄️', nas:'💾', phone:'📱', tablet:'📲',
+  tv:'📺', media_player:'📺', speaker:'🔊', game_console:'🎮', printer:'🖨️', camera:'📷', smart_home:'🏠', smart_plug:'🔌', light:'💡',
+  thermostat:'🌡️', iot:'📟', raspberry_pi:'🍓', virtual_machine:'🧊', watch:'⌚', unknown:'❔' };
+const KINDS = Object.keys(ICONS);
+let token = localStorage.getItem('netthing_token') || new URLSearchParams(location.hash.slice(1)).get('token');
+let devices = [], status = null, ws = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const name = d => d.custom_name || d.model || d.hostname || d.vendor || d.ip || d.id;
+const ago = t => { const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+' min ago'; if (s < 86400) return Math.floor(s/3600)+' h ago'; return Math.floor(s/86400)+' d ago'; };
+// Labels for network facts, as in the app's format.ts.
+const wifiGen = (std, band) => std == null ? null : std === 0 ? 'older Wi-Fi (a/b/g)' : `Wi-Fi ${std}${std === 6 && band === '6 GHz' ? 'E' : ''}`;
+const speed = mbps => mbps == null ? null : mbps >= 1000 ? `${+(mbps / 1000).toFixed(1)} Gbps` : `${Math.round(mbps)} Mbps`;
+const signal = dbm => dbm == null ? null : `${dbm} dBm (${dbm >= -50 ? 'excellent' : dbm >= -60 ? 'good' : dbm >= -70 ? 'fair' : 'weak'})`;
+const connShort = c => !c ? null : (c.medium === 'wired' ? ['Wired', speed(c.speed_mbps)] : [wifiGen(c.wifi_standard, c.band) || 'Wi-Fi', c.band]).filter(Boolean).join(' · ') + (c.confidence === 'likely' ? '?' : '');
+const shortVendor = v => { if (!v) return v; let s = v.trim(), prev = '';
+  while (prev !== s) { prev = s; s = s.replace(/[\s,.]+(co|corp|corporation|inc|incorporated|ltd|limited|llc|gmbh|ag|ab|bv|b\.v|s\.a|sa|plc|pty|oy|srl|kg)\.?$/i, '').replace(/[\s,.]+$/, ''); }
+  return s || v; };
+const duration = secs => { if (secs == null) return null; const d = Math.floor(secs / 86400), h = Math.floor(secs % 86400 / 3600), m = Math.floor(secs % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
+// Facts shown in their own rows (Connection) or of no use to people.
+const HIDDEN_INFO = ['pk', 'fex', 'gid', 'pi', 'psi', 'this_device', 'gateway', 'kind_hint', 'link_medium', 'link_speed_mbps', 'link_source', 'lldp_uplink',
+  'wifi_rssi', 'wifi_ssid', 'wifi_standard', 'wifi_band', 'wifi_channel', 'wifi_link_mbps', 'wifi_source'];
+function connDetail(c) {
+  if (!c) return '–';
+  const parts = c.medium === 'wired'
+    ? ['Wired', speed(c.speed_mbps), c.uplink && `port ${c.uplink}`]
+    : [wifiGen(c.wifi_standard, c.band) || 'Wi-Fi', c.band, c.channel && `channel ${c.channel}`, signal(c.signal_dbm), c.speed_mbps && `${speed(c.speed_mbps)} link`, c.ssid && `“${c.ssid}”`];
+  return `${esc(parts.filter(Boolean).join(' · '))}<div class="muted" style="font-size:13px">${esc(c.confidence)}: ${esc(c.reason)}</div>`;
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+
+async function api(path, opts = {}) {
+  const r = await fetch('/api' + path, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers||{}) } });
+  if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  if (r.status === 204) return null;
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const post = (p, body) => api(p, { method: 'POST', body: JSON.stringify(body || {}) });
+
+function showLogin() { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+function saveToken() { token = $('tokenIn').value.trim(); localStorage.setItem('netthing_token', token); start(); }
+
+async function start() {
+  if (!token) return showLogin();
+  try { await loadStatus(); } catch { return; }
+  localStorage.setItem('netthing_token', token);
+  history.replaceState(null, '', location.pathname);
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  await loadDevices();
+  connectWs();
+  setInterval(loadStatus, 5000);
+}
+
+async function loadStatus() {
+  status = await api('/status');
+  const n = status.network, i = status.internet, s = status.scan;
+  const more = (s.networks || []).length - 1;
+  $('netline').textContent = n ? `${n.cidr}${more > 0 ? ` + ${more} more` : ''} via ${n.gateway_ip || '?'} · ${i.online ? '🟢 Internet' : '🔴 Internet down'}${i.isp ? ' · ' + i.isp : ''}` : '';
+  $('scanline').textContent = s.running ? `Scanning: ${s.phase}…` : s.last_scan ? `Last scan ${ago(s.last_scan)}` : '';
+  $('scanBtn').disabled = s.running;
+  const c = status.counts;
+  $('stats').innerHTML = [
+    [c.online, 'Online'], [c.total, 'Total devices'], [c.unknown, 'Unrecognised'],
+    [i.latency_ms ? i.latency_ms.toFixed(0) + ' ms' : '–', 'Internet latency'],
+  ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+}
+
+async function loadDevices() { devices = await api('/devices'); renderDevices(); }
+
+function renderDevices() {
+  const q = $('filter').value.toLowerCase(), show = $('show').value;
+  const list = devices.filter(d => {
+    if (show === 'online' && !d.online) return false;
+    if (show === 'offline' && d.online) return false;
+    if (show === 'new' && d.known) return false;
+    return !q || [name(d), d.ip, d.mac, d.vendor, d.hostname, d.kind, d.model, d.network].join(' ').toLowerCase().includes(q);
+  });
+  // One group per network when the agent scans several, its own first; devices on a network no
+  // longer scanned go with its own.
+  const nets = status?.scan.networks || [];
+  const home = d => nets.some(n => n.cidr === d.network) ? d.network : nets[0]?.cidr;
+  const groups = nets.length < 2 ? [[null, list]]
+    : nets.map(n => [`${n.cidr}${n.kind === 'routed' ? ' · via router' : ''}`, list.filter(d => home(d) === n.cidr)]).filter(([, ds]) => ds.length);
+  $('devlist').innerHTML = groups.map(([label, ds]) => (label ? `<div class="group">${esc(label)} · ${ds.length}</div>` : '') + ds.map(d => `
+    <div class="dev" onclick="openDevice('${esc(d.id)}')">
+      <div class="ico">${ICONS[d.kind] || '❔'}</div>
+      <div class="main">
+        <div class="name">${esc(name(d))}${d.known ? '' : '<span class="badge new">NEW</span>'}${d.info?.this_device ? '<span class="badge">this agent</span>' : ''}${d.watch ? '<span class="badge">watched</span>' : ''}</div>
+        <div class="meta">${esc([d.ip, shortVendor(d.vendor) || 'Unknown vendor', connShort(d.connection) || d.kind.replace('_', ' ')].filter(Boolean).join(' · '))}</div>
+      </div>
+      <div class="muted" style="text-align:right;font-size:13px"><span class="dot ${d.online ? 'on' : ''}"></span> ${d.online ? (d.latency_ms ? d.latency_ms.toFixed(0) + ' ms' : 'online') : ago(d.last_seen)}</div>
+    </div>`).join('')).join('') || '<p class="muted">No devices yet — run a scan.</p>';
+}
+
+async function startScan() {
+  try { await post('/scan'); toast('Scan started'); loadStatus(); } catch (e) { toast(e.message); }
+}
+
+async function ackAll() { const r = await post('/devices/ack-all'); toast(`${r.acknowledged} marked as known`); loadDevices(); loadStatus(); }
+
+async function openDevice(id) {
+  const enc = encodeURIComponent(id);
+  const [d, ev, pres] = await Promise.all([api('/devices/' + enc), api('/events?limit=20&device=' + enc), api(`/devices/${enc}/presence?hours=24`).catch(() => null)]);
+  $('dlgIco').textContent = ICONS[d.kind] || '❔';
+  $('dlgTitle').textContent = name(d);
+  const info = Object.entries(d.info || {}).filter(([k]) => !HIDDEN_INFO.includes(k));
+  const span = pres ? new Date(pres.to) - new Date(pres.from) : 0;
+  const COLORS = { online: 'var(--ok)', offline: 'var(--bad)', unknown: 'var(--muted)', unseen: 'var(--line)' };
+  const timeline = pres && span > 0 ? `<div class="timeline">${pres.segments.map(s =>
+    `<div title="${s.state}: ${new Date(s.from).toLocaleTimeString()}–${new Date(s.to).toLocaleTimeString()}" style="flex:${(new Date(s.to) - new Date(s.from)) / span};background:${COLORS[s.state]}"></div>`).join('')}</div>` : '';
+  $('dlgBody').innerHTML = `
+    <div class="kv">
+      <div>Status</div><div><span class="dot ${d.online ? 'on' : ''}"></span> ${d.online ? 'Online' : 'Offline'} · last seen ${ago(d.last_seen)}</div>
+      <div>IP address</div><div>${esc(d.ip || '–')}</div>
+      ${d.network ? `<div>Network</div><div>${esc(d.network)}</div>` : ''}
+      <div>MAC address</div><div>${esc(d.mac || '–')}</div>
+      <div>Vendor</div><div>${esc(d.vendor || '–')}</div>
+      <div>Hostname</div><div>${esc(d.hostname || '–')}</div>
+      <div>Model</div><div>${esc(d.model || '–')}</div>
+      <div>OS</div><div>${esc(d.os || '–')}</div>
+      <div>Connection</div><div>${connDetail(d.connection)}</div>
+      ${d.ipv6?.length ? `<div>IPv6</div><div style="word-break:break-all">${d.ipv6.map(esc).join('<br>')}</div>` : ''}
+      ${pres ? `<div>Last 24 h</div><div>${pres.uptime_pct != null ? `Online ${pres.uptime_pct.toFixed(pres.uptime_pct < 99.95 ? 1 : 0)}% of the recorded time` : 'Not recorded yet'}${timeline}</div>` : ''}
+      <div>First seen</div><div>${new Date(d.first_seen).toLocaleString()}</div>
+      <div>Open ports</div><div id="dports">${d.open_ports.length ? d.open_ports.join(', ') : 'none detected'}</div>
+    </div>
+    ${d.services.length ? `<div><b>Services</b><div class="chips" style="margin-top:6px">${d.services.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>` : ''}
+    <div class="row">
+      <input id="eName" placeholder="Custom name" value="${esc(d.custom_name || '')}" style="flex:1">
+      <select id="eKind"><option value="">Type: auto (${esc(d.kind)})</option>${KINDS.map(k => `<option ${d.custom_kind === k ? 'selected' : ''} value="${k}">${ICONS[k]} ${k.replace('_',' ')}</option>`).join('')}</select>
+    </div>
+    <textarea id="eNotes" placeholder="Notes" rows="2">${esc(d.notes || '')}</textarea>
+    <div class="row">
+      <label class="row"><input type="checkbox" id="eKnown" ${d.known ? 'checked' : ''}> Known device</label>
+      <label class="row"><input type="checkbox" id="eWatch" ${d.watch ? 'checked' : ''}> Alert when online/offline</label>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="saveDevice('${esc(d.id)}')">Save</button>
+      <button class="btn secondary" onclick="devPorts('${esc(d.id)}')">Full port scan</button>
+      ${d.ip ? `<button class="btn secondary" onclick="quickTool('ping','${esc(d.ip)}')">Ping</button>` : ''}
+      ${d.mac ? `<button class="btn secondary" onclick="wake('${esc(d.id)}')">Wake</button>` : ''}
+      <span class="spacer"></span>
+      <button class="btn secondary" style="color:var(--bad)" onclick="forget('${esc(d.id)}')">Forget</button>
+    </div>
+    <pre id="devOut" class="hidden"></pre>
+    ${info.length ? `<details><summary class="muted">Discovery details (${info.length})</summary><div class="kv" style="margin-top:8px">${info.map(([k,v]) => `<div>${esc(k)}</div><div style="word-break:break-all">${esc(v)}</div>`).join('')}</div></details>` : ''}
+    <div><b>History</b>${ev.map(e => `<div class="ev"><time>${new Date(e.ts).toLocaleString()}</time><span>${esc(e.message)}</span></div>`).join('') || '<p class="muted">No events</p>'}</div>`;
+  $('dlg').showModal();
+}
+
+async function saveDevice(id) {
+  await api('/devices/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({
+    custom_name: $('eName').value, custom_kind: $('eKind').value, notes: $('eNotes').value,
+    known: $('eKnown').checked, watch: $('eWatch').checked }) });
+  toast('Saved'); $('dlg').close(); loadDevices(); loadStatus();
+}
+async function devPorts(id) {
+  const out = $('devOut'); out.classList.remove('hidden'); out.textContent = 'Scanning common ports…';
+  try { const r = await post('/devices/' + encodeURIComponent(id) + '/ports');
+    out.textContent = r.ports.map(p => `${String(p.port).padStart(5)}/tcp  ${p.service.padEnd(20)} ${p.banner || ''}`).join('\n') || 'No open ports';
+    $('dports').textContent = r.ports.map(p => p.port).join(', ') || 'none detected';
+  } catch (e) { out.textContent = e.message; }
+}
+async function wake(id) { try { await post('/devices/' + encodeURIComponent(id) + '/wake'); toast('Magic packet sent'); } catch (e) { toast(e.message); } }
+async function forget(id) { if (!confirm('Remove this device from the inventory?')) return; await api('/devices/' + encodeURIComponent(id), { method: 'DELETE' }); $('dlg').close(); loadDevices(); }
+function quickTool(t, host) { $('dlg').close(); switchTab('tools'); $('tool').value = t; $('toolHost').value = host; runTool(); }
+
+async function loadEvents() {
+  const ev = await api('/events?limit=200');
+  $('eventlist').innerHTML = ev.map(e => `<div class="ev"><time>${new Date(e.ts).toLocaleString()}</time><span>${esc(e.message)}</span></div>`).join('') || '<p class="muted">No events yet.</p>';
+}
+
+async function loadInternet(refresh) {
+  const i = refresh ? await api('/internet') : status.internet;
+  $('inet').innerHTML = [['Status', i.online ? '🟢 Online' : '🔴 Offline'], ['Latency', i.latency_ms ? i.latency_ms.toFixed(1) + ' ms' : '–'],
+    ['Public IP', i.public_ip], ['ISP', i.isp], ['Network', i.org], ['Location', [i.city, i.region, i.country].filter(Boolean).join(', ')]]
+    .map(([k, v]) => `<div>${k}</div><div>${esc(v || '–')}</div>`).join('');
+  const h = await api('/speedtests');
+  $('stHist').innerHTML = h.length ? '<tr><th>When</th><th>Down</th><th>Up</th><th>Latency</th><th>Under load</th></tr>' + h.map(s =>
+    `<tr><td>${new Date(s.ts).toLocaleString()}</td><td>${s.download_mbps.toFixed(1)} Mbps</td><td>${s.upload_mbps.toFixed(1)} Mbps</td><td>${s.latency_ms.toFixed(0)} ms</td><td>${s.loaded_latency_ms != null ? s.loaded_latency_ms.toFixed(0) + ' ms' : '–'}</td></tr>`).join('') : '';
+  loadQuality(); loadUpnp();
+}
+
+async function loadQuality() {
+  const q = await api('/internet/history?hours=' + $('qHours').value);
+  if (!q.checks) { $('quality').innerHTML = '<p class="muted">No internet checks recorded yet.</p>'; return; }
+  const ms = v => v != null ? v.toFixed(v < 10 ? 1 : 0) + ' ms' : '–';
+  const peak = Math.max(1, ...q.buckets.map(b => b.avg_ms || 0));
+  $('quality').innerHTML = `<div class="stats" style="margin:12px 0 0">${[[ms(q.avg_ms), 'Average latency'], [ms(q.p95_ms), '95th percentile'], [ms(q.jitter_ms), 'Jitter'], [q.loss_pct.toFixed(q.loss_pct && q.loss_pct < 1 ? 2 : 0) + '%', 'Packet loss']]
+    .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="bars">${q.buckets.map(b => `<div class="${b.loss_pct > 0 ? 'loss' : ''}" title="${new Date(b.ts).toLocaleString()}: ${b.checks ? `${ms(b.avg_ms)} average, ${b.loss_pct.toFixed(0)}% loss` : 'no checks'}"
+      style="height:${b.loss_pct >= 100 ? 100 : b.avg_ms ? Math.max(3, b.avg_ms / peak * 100) : 0}%"></div>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Average latency over time; red where checks failed. ${q.checks} checks.</p>`;
+}
+
+async function loadUpnp() {
+  const u = await api('/upnp');
+  if (!u.available) { $('upnp').innerHTML = `<p class="muted">${esc(u.reason)}</p>`; return; }
+  const g = u.gateway;
+  $('upnp').innerHTML = `<div class="kv">${[['External IP', g.external_ip], ['Status', g.status], ['Uptime', duration(g.uptime_secs)], ['Access type', g.access_type],
+      ['Line rate', g.max_down_bps ? `${speed(g.max_down_bps / 1e6)} down · ${speed(g.max_up_bps / 1e6)} up` : null]]
+    .map(([k, v]) => `<div>${k}</div><div>${esc(v || '–')}</div>`).join('')}</div>
+    <h4 style="margin:14px 0 6px">Port forwards opened by devices (${g.mappings.length})</h4>
+    ${g.mappings.length ? `<div class="table-wrap"><table><tr><th>External</th><th>To</th><th>Description</th><th>Lease</th></tr>${g.mappings.map(m =>
+      `<tr${m.enabled ? '' : ' class="muted"'}><td>${esc(m.protocol)} ${m.external_port}</td><td>${esc(m.internal_client)}:${m.internal_port}</td><td>${esc(m.description || '–')}</td><td>${m.lease_secs ? duration(m.lease_secs) : 'permanent'}</td></tr>`).join('')}</table></div>`
+      : '<p class="muted">None.</p>'}`;
+}
+
+async function loadWifi() {
+  const w = await api('/wifi');
+  if (!w.available) { $('wifiList').innerHTML = `<p class="muted">${esc(w.reason)}</p>`; return; }
+  const s = w.scan;
+  $('wifiList').innerHTML = `<p class="muted" style="margin-top:0">${s.networks.length} networks heard by ${esc(s.interface)} · scanned ${ago(s.scanned_at)}</p>
+    <div class="table-wrap"><table><tr><th>Network</th><th>Band</th><th>Channel</th><th>Standard</th><th>Signal</th><th>Security</th><th>Load</th></tr>${s.networks.map(n =>
+      `<tr><td>${n.ssid ? esc(n.ssid) : n.name_withheld ? '<span class="muted" title="macOS shares network names only with programs allowed Location Services">name withheld</span>' : '<span class="muted">hidden</span>'}${n.yours ? '<span class="badge">yours</span>' : ''}${n.bssid ? `<div class="muted" style="font-size:12px">${esc(n.bssid)}</div>` : ''}</td>
+      <td>${esc(n.band || n.freq_mhz + ' MHz')}</td><td>${n.channel ?? '–'}${n.width_mhz ? ` <span class="muted">(${n.width_mhz} MHz)</span>` : ''}</td><td>${esc(wifiGen(n.standard, n.band) || '–')}</td>
+      <td>${esc(signal(n.signal_dbm) || '–')}</td><td>${esc(n.security)}</td>
+      <td>${[n.stations != null && `${n.stations} clients`, n.utilisation_pct != null && `${n.utilisation_pct}% busy`].filter(Boolean).join(', ') || '–'}</td></tr>`).join('')}</table></div>`;
+}
+// Bluetooth kinds beyond the LAN ones (kept apart so the device kind picker stays as it is).
+const BT_ICONS = { ...ICONS, headphones: '🎧', input: '⌨️', tracker: '🏷️', health: '❤️', sensor: '🌡️', beacon: '📍' };
+const kindLabel = k => k[0].toUpperCase() + k.slice(1).replace(/_/g, ' ');
+
+async function loadBluetooth() {
+  const b = await api('/bluetooth');
+  if (!b.available) { $('btList').innerHTML = `<p class="muted">${esc(b.reason)}</p>`; return; }
+  const s = b.scan;
+  $('btList').innerHTML = `<p class="muted" style="margin-top:0">${s.devices.length} devices heard by ${esc(s.adapter)} · scanned ${ago(s.scanned_at)}. A device with a private address changes it every so often, so it may be listed twice.</p>
+    <div class="table-wrap"><table><tr><th>Device</th><th>Kind</th><th>Maker</th><th>Signal</th><th>Details</th></tr>${s.devices.map(d =>
+      `<tr><td>${d.name ? esc(d.name) : '<span class="muted">unnamed</span>'}${d.connected ? '<span class="badge">connected</span>' : d.paired ? '<span class="badge">paired</span>' : ''}
+      <div class="muted" style="font-size:12px">${esc(d.address)}${d.random_address ? ' · private address' : ''}</div></td>
+      <td>${d.kind ? `${BT_ICONS[d.kind] ?? ''} ${esc(kindLabel(d.kind))}` : '–'}</td><td>${esc(shortVendor(d.maker) || '–')}</td><td>${esc(signal(d.signal_dbm) || '–')}</td>
+      <td>${[d.services.map(esc).join(', '), d.same_as && `probably <a href="#" onclick="openDevice('${esc(d.same_as.id)}'); return false">${esc(d.same_as.name)}</a> on the network`].filter(Boolean).join('<br>') || '–'}</td></tr>`).join('')}</table></div>`;
+}
+async function runSpeed() {
+  $('stBtn').disabled = true; $('stResult').innerHTML = '<p class="muted">Testing… about 20 seconds.</p>';
+  try { const r = await post('/speedtest');
+    $('stResult').innerHTML = [[r.download_mbps.toFixed(1) + ' Mbps', 'Download'], [r.upload_mbps.toFixed(1) + ' Mbps', 'Upload'], [r.latency_ms.toFixed(0) + ' ms', 'Latency'], [r.jitter_ms.toFixed(1) + ' ms', 'Jitter']]
+      .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    loadInternet(false);
+  } catch (e) { $('stResult').innerHTML = `<p class="sev-high">${esc(e.message)}</p>`; }
+  $('stBtn').disabled = false;
+}
+
+async function runTool() {
+  const t = $('tool').value, h = $('toolHost').value.trim(), out = $('toolOut');
+  if (!h) return;
+  out.classList.remove('hidden'); out.textContent = 'Running…';
+  try {
+    if (t === 'ping') { const r = await post('/tools/ping', { host: h, count: 5 });
+      out.textContent = r.samples.map((s, i) => `seq=${i} ${s == null ? 'timeout' : s.toFixed(1) + ' ms'}`).join('\n') + `\n\n${r.host}: ${r.received}/${r.sent} received, avg ${r.avg_ms ? r.avg_ms.toFixed(1) : '–'} ms`; }
+    else if (t === 'traceroute') { const r = await post('/tools/traceroute', { host: h });
+      out.textContent = r.map(x => `${String(x.ttl).padStart(3)}  ${(x.host || '*').padEnd(40)} ${x.rtt_ms != null ? x.rtt_ms.toFixed(1) + ' ms' : ''}`).join('\n'); }
+    else if (t === 'portscan') { const r = await post('/tools/portscan', { host: h });
+      out.textContent = r.ports.map(p => `${String(p.port).padStart(5)}/tcp  ${p.service.padEnd(20)} ${p.banner || ''}`).join('\n') || 'No open ports found'; }
+    else if (t === 'dns') { out.textContent = JSON.stringify(await post('/tools/dns', { host: h }), null, 2); }
+    else if (t === 'wol') { await post('/tools/wol', { mac: h }); out.textContent = 'Magic packet sent to ' + h; }
+  } catch (e) { out.textContent = 'Error: ' + e.message; }
+}
+
+async function loadSecurity() {
+  const f = await api('/security');
+  $('seclist').innerHTML = f.map(x => `<div class="ev"><span class="sev-${x.severity}" style="width:70px">${x.severity.toUpperCase()}</span><div><b>${esc(x.title)}</b><div class="muted">${esc(x.detail)}</div></div></div>`).join('')
+    || '<p>✅ No issues found. Run full port scans on devices for a deeper check.</p>';
+}
+
+const SETTINGS = [
+  ['scan_interval_secs', 'Scan every (seconds)', 'number'], ['internet_check_secs', 'Internet check every (seconds)', 'number'],
+  ['offline_after_missed_scans', 'Mark offline after missed scans', 'number'], ['alert_new_device', 'Alert on new devices', 'bool'],
+  ['alert_internet', 'Alert on internet outages', 'bool'], ['alert_ip_change', 'Alert when a device changes IP', 'bool'],
+  ['alert_all_devices', 'Alert when any known device goes offline/online (not just watched)', 'bool'],
+  ['scan_times', 'Also scan at (HH:MM, comma separated)', 'list'], ['quiet_start', 'Quiet hours start', 'time'],
+  ['quiet_end', 'Quiet hours end', 'time'], ['quiet_scan_interval_secs', 'Scan every during quiet hours (seconds, 0 = pause)', 'number'],
+  ['quiet_mute_alerts', 'Silence alerts during quiet hours (still listed under Events)', 'bool'], ['port_scan_interval_secs', 'Re-check known devices\' ports every (seconds)', 'number'],
+  ['ntfy_url', 'ntfy topic URL (push to phone)', 'text'],
+  ['snmp_community', 'SNMP community for reading switches, printers and NAS boxes (blank = off)', 'text'],
+  ['discover_networks', "Find the router's other networks (VLANs) and scan them too", 'bool'],
+  ['bluetooth_scan', "List the Bluetooth devices the agent's own radio hears (Linux agents)", 'bool'],
+  ['extra_networks', 'Other networks to scan (e.g. 192.168.20.0/24, comma separated)', 'list'],
+  ['webhook_url', 'Webhook URL', 'text'], ['interface', 'Interface (blank = auto)', 'text'],
+  ['public_url', 'Public https:// address (reverse proxy) for the app away from home', 'text'],
+];
+async function loadSettings() {
+  const s = await api('/settings');
+  $('settingsForm').innerHTML = `<div class="kv" style="grid-template-columns:240px 1fr;align-items:center">${SETTINGS.map(([k, l, t]) =>
+    `<div>${l}</div><div>${t === 'bool' ? `<input type="checkbox" id="s_${k}" ${s[k] ? 'checked' : ''}>` : `<input id="s_${k}" type="${t === 'list' ? 'text' : t}" value="${esc(t === 'list' ? (s[k] || []).join(', ') : s[k] ?? '')}" style="width:100%">`}</div>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="saveSettings()">Save settings</button><span class="spacer"></span><button class="btn secondary" onclick="localStorage.removeItem('netthing_token');location.reload()">Sign out</button></div>
+    <p class="muted" style="margin-top:14px">Agent ${esc(status.agent.name)} · v${esc(status.agent.version)} · ${esc(status.agent.os)}/${esc(status.agent.arch)} · ${status.agent.oui_entries} vendor prefixes · discovery: ${esc(status.scan.method || '–')}</p>`;
+}
+async function saveSettings() {
+  const body = {};
+  for (const [k, , t] of SETTINGS) { const el = $('s_' + k);
+    body[k] = t === 'bool' ? el.checked : t === 'number' ? Number(el.value)
+      : t === 'list' ? el.value.split(',').map((x) => x.trim()).filter(Boolean) : (el.value.trim() || null); }
+  try { await api('/settings', { method: 'PUT', body: JSON.stringify(body) }); toast('Settings saved'); } catch (e) { toast(e.message); }
+}
+
+function switchTab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + t));
+  ({ devices: loadDevices, events: loadEvents, internet: () => loadInternet(false), wifi: loadWifi, bluetooth: loadBluetooth, security: loadSecurity, settings: loadSettings })[t]?.();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+function connectWs() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/api/ws?token=${encodeURIComponent(token)}`);
+  ws.onmessage = m => {
+    const e = JSON.parse(m.data);
+    if (e.kind !== 'scan_complete') toast(e.message);
+    loadDevices(); loadStatus();
+    if (!$('tab-events').classList.contains('hidden')) loadEvents();
+  };
+  ws.onclose = () => setTimeout(connectWs, 3000);
+}
+start();
+</script>
+</body>
+</html>

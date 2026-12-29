@@ -1,0 +1,46 @@
+[package]
+name = "netthing"
+version = "0.1.0"
+edition = "2024"
+description = "Network scanner and monitoring agent (Fing-style) with REST API, web UI and mobile app support"
+license = "MIT"
+
+[dependencies]
+aes = "0.8.4"
+anyhow = "1.0.104"
+axum = { version = "0.8.9", features = ["ws"] }
+chrono = { version = "0.4.45", features = ["serde"] }
+clap = { version = "4.6.7", features = ["derive", "env"] }
+dirs = "7.0.0"
+dns-lookup = "4.0.2"
+futures = "0.3.34"
+mdns-sd = "0.21.6"
+netdev = "0.46.3"
+qrcode = { version = "0.14.1", default-features = false }
+rand = "0.10.3"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "stream", "http2"] }
+ring = "0.17.14"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+socket2 = { version = "0.6.5", features = ["all"] }
+surge-ping = "0.9.1"
+tokio = { version = "1.54.0", features = ["full"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+tower-http = { version = "0.7.1", features = ["cors"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[target."cfg(unix)".dependencies]
+libc = "0.2.191"
+pnet_datalink = "0.35.0"
+pnet_packet = "0.35.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "6.9.0", default-features = false, features = ["tokio"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

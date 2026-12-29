@@ -1,0 +1,10 @@
+/agent/target/
+/netthing-*/
+*.tar.gz
+*.zip
+.DS_Store
+
+# Firebase: client config (kept local) and service-account keys (secret)
+/mobile/google-services.json
+*firebase-adminsdk*.json
+/FIREBASE-SETUP.md

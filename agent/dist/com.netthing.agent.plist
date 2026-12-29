@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS LaunchDaemon. Runs as root so the agent can do raw ARP sweeps (BPF).
+     sudo cp netthing /usr/local/bin/
+     sudo cp com.netthing.agent.plist /Library/LaunchDaemons/
+     sudo touch /var/log/netthing.log && sudo chmod 600 /var/log/netthing.log
+     sudo launchctl bootstrap system /Library/LaunchDaemons/com.netthing.agent.plist
+     sudo cat /var/log/netthing.log     # pairing QR code and token
+
+     The log holds the API token, so only root may read it. Earlier versions left it readable by
+     every user: if you have one, run the chmod line above on it. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.netthing.agent</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/netthing</string>
+    <string>serve</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>NETTHING_DATA_DIR</key>
+    <string>/usr/local/var/netthing</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <!-- 077 in octal: files the agent creates are readable by root only. -->
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>/var/log/netthing.log</string>
+  <key>StandardErrorPath</key>
+  <string>/var/log/netthing.log</string>
+</dict>
+</plist>

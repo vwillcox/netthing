@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /agent
+    schedule: { interval: weekly }
+    groups:
+      cargo:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly }
+    groups:
+      npm:
+        patterns: ['*']
+    # Each Expo SDK needs particular versions of these; `npx expo install --fix` picks them.
+    ignore:
+      - { dependency-name: 'expo', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'expo-*', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: '@expo/*', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'react', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'react-dom', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'react-native', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'react-native-*', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: '@react-native/*', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: '@types/react', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'eslint-config-expo', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+      - { dependency-name: 'typescript', update-types: ['version-update:semver-major', 'version-update:semver-minor'] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /agent/docker
+    schedule: { interval: weekly }
+    groups:
+      docker:
+        patterns: ['*']

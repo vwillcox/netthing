@@ -1,0 +1,26 @@
+# netthing agent. Start with `docker compose up -d`; see the pairing QR code and token with
+# `docker logs netthing`. Then open http://<this-machine>:7878/ or pair the mobile app.
+services:
+  netthing:
+    image: ghcr.io/vwillcox/netthing:latest
+    container_name: netthing
+    restart: unless-stopped
+    # The agent has to see the LAN itself: ARP sweeps, DHCP announcements, mDNS, SSDP and LLDP
+    # don't cross Docker's NAT. It listens on 7878 (API and web UI) on the host directly.
+    network_mode: host
+    # Only what scanning needs: raw sockets (ARP, ICMP, LLDP) and UDP port 67 (DHCP, listen-only).
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - ./data:/data
+      # Optional: Bluetooth scanning, which asks the host's BlueZ over D-Bus. Off by default because
+      # it gives up the container's isolation: the host takes this process for its own root, so
+      # anyone who broke into the agent could have systemd run commands on the host. `:ro` doesn't
+      # prevent that. Everything else works without it.
+      # - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro
+    environment:
+      # Local time for quiet hours and fixed scan times.
+      - TZ=Europe/London
