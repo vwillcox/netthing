@@ -6,7 +6,7 @@ description = "Network scanner and monitoring agent (Fing-style) with REST API, 
 license = "MIT"
 
 [dependencies]
-aes = "0.8.4"
+aes = "0.9.4"
 anyhow = "1.0.104"
 axum = { version = "0.8.9", features = ["ws"] }
 chrono = { version = "0.4.45", features = ["serde"] }
@@ -14,9 +14,9 @@ clap = { version = "4.6.7", features = ["derive", "env"] }
 dirs = "7.0.0"
 dns-lookup = "4.0.2"
 futures = "0.3.34"
-mdns-sd = "0.21.6"
-netdev = "0.46.3"
-qrcode = { version = "0.14.1", default-features = false }
+mdns-sd = "0.23.1"
+netdev = "0.48.1"
+qrcode = { version = "0.15.0", default-features = false }
 rand = "0.10.3"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "stream", "http2"] }
 ring = "0.17.14"
